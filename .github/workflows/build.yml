@@ -24,6 +24,17 @@ jobs:
       - name: Unzip project
         run: unzip -q rolly.zip -d src
 
+      - name: Inspect app architecture
+        run: |
+          echo "=== TOP LEVEL ==="
+          find src/rolly -maxdepth 3 -type f | sort | head -250
+          echo "=== PACKAGE ==="
+          cat src/rolly/package.json || true
+          echo "=== APK SCRIPT ==="
+          sed -n '1,240p' src/rolly/scripts/apk.mjs || true
+          echo "=== BACKEND FILES ==="
+          find src/rolly -maxdepth 4 -type f | grep -Ei 'server|backend|prisma|schema|sqlite|database|api' | head -150 || true
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
