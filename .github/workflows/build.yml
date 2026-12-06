@@ -6,7 +6,7 @@ on:
       api_url:
         description: 'Адрес сервера'
         required: true
-        default: 'http://192.168.1.6:4000'
+        default: 'http://127.0.0.1:4000'
   push:
     branches:
       - main
@@ -73,7 +73,7 @@ jobs:
 
       - name: Build debug APK
         working-directory: src/rolly
-        run: node scripts/apk.mjs --api "${{ github.event.inputs.api_url || 'http://192.168.1.6:4000' }}"
+        run: node scripts/apk.mjs --api "${{ github.event.inputs.api_url || 'http://127.0.0.1:4000' }}"
 
       - uses: actions/upload-artifact@v4
         with:
