@@ -28,13 +28,25 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path('src/rolly/scripts/apk.mjs')
-          s = p.read_text()
-          s, count = re.subn(r"if \\(/localhost\\|127.*?^\\}\\n", "// localhost is intentional: backend runs on the same Android device via Termux.\\n", s, count=1, flags=re.M | re.S)
-          if count != 1:
-              raise SystemExit('Could not locate localhost guard in scripts/apk.mjs')
-          p.write_text(s)
+          lines = p.read_text().splitlines(True)
+          out = []
+          skipping = False
+          replaced = False
+          for line in lines:
+              if not skipping and 'if (/localhost|127' in line:
+                  out.append('// localhost is intentional: backend runs on the same Android device via Termux.\\n')
+                  skipping = True
+                  replaced = True
+                  continue
+              if skipping:
+                  if line.strip() == '}':
+                      skipping = False
+                  continue
+              out.append(line)
+          if not replaced or skipping:
+              raise SystemExit('Could not safely remove localhost guard')
+          p.write_text(''.join(out))
           PY
 
       - name: Inspect app architecture
