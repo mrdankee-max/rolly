@@ -35,6 +35,15 @@ jobs:
           echo "=== BACKEND FILES ==="
           find src/rolly -maxdepth 4 -type f | grep -Ei 'server|backend|prisma|schema|sqlite|database|api' | head -150 || true
 
+      - name: Inspect backend details for Termux port
+        run: |
+          for file in README.md .env.example docker-compose.yml backend/package.json backend/.env.example backend/prisma/schema.prisma backend/src/config.ts backend/src/db.ts backend/src/index.ts backend/src/socket.ts backend/Dockerfile scripts/migrate.mjs scripts/dev.mjs web/lib/config.ts web/lib/api.ts web/lib/socket.ts; do
+            if [ -f "src/rolly/$file" ]; then
+              echo "===== $file ====="
+              sed -n '1,260p' "src/rolly/$file"
+            fi
+          done
+
       - name: Inspect server setup for Windows launcher
         run: |
           echo "=== PROJECT ROOT ==="
