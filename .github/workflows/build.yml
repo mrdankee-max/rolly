@@ -35,6 +35,21 @@ jobs:
           echo "=== BACKEND FILES ==="
           find src/rolly -maxdepth 4 -type f | grep -Ei 'server|backend|prisma|schema|sqlite|database|api' | head -150 || true
 
+      - name: Inspect server setup for Windows launcher
+        run: |
+          echo "=== PROJECT ROOT ==="
+          find src/rolly -maxdepth 2 -type f | sort | head -250
+          echo "=== PACKAGE FILES ==="
+          find src/rolly -name package.json -not -path '*/node_modules/*' -print
+          while IFS= read -r file; do
+            echo "--- $file ---"
+            cat "$file"
+          done < <(find src/rolly -name package.json -not -path '*/node_modules/*' -print)
+          echo "=== SERVER / DATABASE CONFIG ==="
+          find src/rolly -maxdepth 5 -type f | grep -Ei 'server|backend|prisma|schema|sqlite|database|docker|compose|\.env' | head -200 || true
+          echo "=== ROOT DIRECTORY LIST ==="
+          ls -la src/rolly
+          
       - uses: actions/setup-node@v4
         with:
           node-version: 20
